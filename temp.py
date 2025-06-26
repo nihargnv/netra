@@ -53,3 +53,28 @@ def get_Device_from_MAC(properties):
 mac = 'd8-3a-dd-c0-e2-34'
 
 print(get_Device_from_MAC({"MAC": mac}))
+
+# Pi-side (sender)
+import cv2
+import socket
+import struct
+import pickle
+
+server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server_socket.bind(('0.0.0.0', 5000))
+server_socket.listen(0)
+print("Waiting for connection...")
+
+connection, addr = server_socket.accept()
+print("Client connected:", addr)
+
+cam = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cam.read()
+    if not ret:
+        continue
+
+    data = cv2.imencode('.jpg', frame)[1].tobytes()
+    message = struct.pack("L", len(data)) + data
+    connection.sendall(message)

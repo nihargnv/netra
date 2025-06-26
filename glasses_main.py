@@ -38,24 +38,28 @@ INTURUPT = True
 curMode = ''
 #################
 DEBUG = 0
-GLASSES = False
+GLASSES = True
 TELEMETRY = False
 CAM = 1
-LANG = "te"
+LANG = "en"
 pic_count = 0
-RPI_HOST = '192.168.245.197'
+RPI_HOST = '192.168.187.197'
 #################
 
 ########################## In-STREAM #########################
 # Define the IP address and port to receive video
 if GLASSES:
     
-    PORT = 5000
-    client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    client_socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-    client_socket.connect((RPI_HOST, PORT))
-    payload_size = struct.calcsize("L")
-    data = b""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.connect((RPI_HOST, 9999))
+    payload_size = struct.calcsize("!I")
+    data = b''
+    # PORT = 5000
+    # client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    # client_socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    # client_socket.connect((RPI_HOST, PORT))
+    # payload_size = struct.calcsize("L")
+    # data = b""
     
 ###############################################################
 
@@ -155,26 +159,61 @@ def get_greeting():
     
 # Video frame receiving from Raspberry Pi
 def receive_frame_from_pi():
-    global data
+    global data, s, payload_size
+    # Receive message size
     while len(data) < payload_size:
-        packet = client_socket.recv(4096)
+        packet = s.recv(4096)
         if not packet: break
         data += packet
     packed_msg_size = data[:payload_size]
     data = data[payload_size:]
-    msg_size = struct.unpack("L", packed_msg_size)[0]
+    msg_size = struct.unpack("!I", packed_msg_size)[0]
+
+    # Receive frame data
     while len(data) < msg_size:
-        data += client_socket.recv(4096)
+        data += s.recv(4096)
     frame_data = data[:msg_size]
     data = data[msg_size:]
-    frame = cv2.imdecode(np.frombuffer(frame_data, dtype=np.uint8), cv2.IMREAD_COLOR)
+
+    # Decode and show frame
+    frame = cv2.imdecode(np.frombuffer(frame_data, np.uint8), cv2.IMREAD_COLOR)
     return frame
+# def receive_frame_from_pi():
+#     global data
+#     while len(data) < payload_size:
+#         packet = client_socket.recv(4096)
+#         if not packet:
+#             print("No data received while reading message size. Possibly lost connection.")
+#             return None
+#         data += packet
+
+#     packed_msg_size = data[:payload_size]
+#     if len(packed_msg_size) < payload_size:
+#         print("Incomplete message size received.")
+#         return None
+
+#     data = data[payload_size:]
+#     msg_size = struct.unpack("L", packed_msg_size)[0]
+
+#     while len(data) < msg_size:
+#         packet = client_socket.recv(4096)
+#         if not packet:
+#             print("No data received while reading frame data.")
+#             return None
+#         data += packet
+
+#     frame_data = data[:msg_size]
+#     data = data[msg_size:]
+
+#     frame = cv2.imdecode(np.frombuffer(frame_data, dtype=np.uint8), cv2.IMREAD_COLOR)
+#     return frame
+
 
 
 def exitRituals():
     try:
         data_socket.close()
-        client_socket.close()
+        # client_socket.close()
         cv2.destroyAllWindows()
     except:
         print("Exiting application with Errors!")
@@ -268,6 +307,7 @@ while True:
             continue
 
     imgBackground = imbg.copy()
+    # imgBackground[232:232 + 360, 67:67 + 640] = img
     imgBackground[232:232 + 320, 67:67 + 320] = img
 
     timr += 2
