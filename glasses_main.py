@@ -331,7 +331,10 @@ while True:
             if matches[matchIndex] and (names[matchIndex] != last_face_name or (time.time() - last_face_time) > 3):
                 cv2.putText(imgBackground, f'Name: {names[matchIndex]}', (865, 290),
                             cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 355), 3)
-                tts(f"{names[matchIndex]} is present in front of you", slow=True)
+                if(names[matchIndex] == 'ncbn'):
+                    tts(f"Our Honurable Cheif Minister is here, Thank you sir for your contributions in AI", slow=True)
+                else:
+                    tts(f"{names[matchIndex]} is present in front of you", slow=True)
                 last_face_time = time.time()
                 last_face_name = names[matchIndex]
                 for faceLoc in faceCurFrame:
