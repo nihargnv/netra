@@ -1,0 +1,14 @@
+[Unit]
+Description= In Stream Line of NetraDarshak
+After=network.target
+
+[Service]
+ExecStart=sudo /usr/bin/python3 /home/nihar/playGround/InStream.py
+StandardOutput=append:/home/nihar/playGround/InStreamScript.log
+StandardError=append:/home/nihar/playGround/InStreamScript.log
+Restart=always
+User=nihar
+Environment=DISPLAY=:0
+
+[Install]
+WantedBy=multi-user.target

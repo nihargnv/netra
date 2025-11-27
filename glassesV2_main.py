@@ -42,8 +42,9 @@ GLASSES = True
 TELEMETRY = False
 CAM = 1
 LANG = "en"
+# LANG = "te"
 pic_count = 0
-RPI_HOST = '192.168.187.197'
+RPI_HOST = '10.207.214.197'
 ################################################
 
 latest_frame = None

@@ -1,0 +1,5 @@
+SSID: Nani's_Galaxy
+PASSWORD: Nani69420
+ALT_SSID: Nani's_Galaxy
+ALT_PASSWORD: Nani69420
+"atmvduqtp" 
